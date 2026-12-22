@@ -1,30 +1,30 @@
 ---
-import { downloads, language, locales, pageUrl, profiles, repository, words } from "../site.js";
+import { windowsZip, language, locales, pageUrl, profiles, repository, words } from "../site.js";
 
 export function getStaticPaths() {
   return [undefined, ...locales].map((locale) => ({ params: { locale } }));
 }
 
 const locale = Astro.params.locale ?? "";
-const code = locale || "ko";
+const code = locale || "en";
 const text = words[code];
 const url = pageUrl(Astro.site, locale);
 const image = new URL("/images/share.png", Astro.site).href;
 const app = {
   "@type": "SoftwareApplication",
   "@id": new URL("/#app", Astro.site).href,
-  name: "Desktop Migu",
+  name: "Desktop Migu · Redhead Edition",
   applicationCategory: "EntertainmentApplication",
   description: text.about,
   url,
   image,
-  operatingSystem: ["macOS (Apple silicon)", "Windows 10/11 (x64)", "Linux (x64)"],
-  downloadUrl: Object.values(downloads),
+  operatingSystem: "Windows 10/11 (x64)",
+  downloadUrl: new URL(windowsZip, Astro.site).href,
   inLanguage: locales.map(language),
   isAccessibleForFree: true,
   offers: { "@type": "Offer", price: 0, priceCurrency: "USD" },
 };
-const website = { "@type": "WebSite", name: "Desktop Migu", url };
+const website = { "@type": "WebSite", name: "Desktop Migu · Redhead Edition", url };
 const schema = { "@context": "https://schema.org", "@graph": locale ? [app] : [app, website] };
 const translations = locale ? { [code]: text } : words;
 const json = (data) => JSON.stringify(data).replaceAll("<", "\\u003c");
@@ -34,17 +34,17 @@ const json = (data) => JSON.stringify(data).replaceAll("<", "\\u003c");
 <head>
 <meta charset="utf-8">
 <base href="/">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{text.title}</title>
 <meta name="description" content={text.about}>
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#fff9f3">
 <meta name="robots" content="max-image-preview:large">
 <link rel="canonical" href={url}>
 {["", ...locales].map((key) => (
   <link rel="alternate" hreflang={language(key) || "x-default"} href={pageUrl(Astro.site, key)} />
 ))}
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Desktop Migu">
+<meta property="og:site_name" content="Desktop Migu · Redhead Edition">
 <meta property="og:locale" content={text.ogLocale}>
 <meta property="og:url" content={url}>
 <meta property="og:title" content={text.title}>
@@ -52,29 +52,56 @@ const json = (data) => JSON.stringify(data).replaceAll("<", "\\u003c");
 <meta property="og:image" content={image}>
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Desktop Migu">
+<meta property="og:image:alt" content="Desktop Migu · Redhead Edition">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content={text.title}>
 <meta name="twitter:description" content={text.about}>
 <meta name="twitter:image" content={image}>
-<meta name="twitter:image:alt" content="Desktop Migu">
+<meta name="twitter:image:alt" content="Desktop Migu · Redhead Edition">
 <script type="application/ld+json" set:html={json(schema)} />
 <link rel="icon" type="image/png" href="/images/icon.png">
 <link rel="stylesheet" href="/style.css">
 <script id="translations" type="application/json" set:html={json(translations)} />
 <script is:inline src="/words.js"></script>
-<script is:inline async src="https://www.googletagmanager.com/gtm.js?id=GTM-MK3MK3C6"></script>
-<script is:inline>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-</script>
 <script is:inline type="module" src="/app.js"></script>
 </head>
 <body>
-<main id="stage">
-  <h1 id="title">Desktop Migu</h1>
-  <p class="note" id="note"></p>
+<header>
+  <a class="brand" href="https://feednom.com/" aria-label="Feednom">
+    <img src="/images/icon.png" width="49" height="49" alt="" />
+    Feednom
+  </a>
+  <nav aria-label="Menu">
+    <button class="how" id="how" type="button" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4.2 2.8c-.9.4-1.2.8-1.2 2M12 17h.01"/></svg>
+      <span data-say="how">{text.how}</span>
+    </button>
+    <details class="languages">
+      <summary data-label="languages" aria-label={text.languages}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M3 12h18"/></svg>
+        <span data-say="lang">{text.lang}</span>
+        <svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
+      </summary>
+      <div>
+        {locales.map(key => (
+          <a lang={language(key)} hreflang={language(key)} href={`/${key}/`} data-lang={key}>{words[key].lang}</a>
+        ))}
+      </div>
+    </details>
+  </nav>
+</header>
+<main>
+  <section class="intro">
+    <div class="edition"><span aria-hidden="true"></span>Redhead Edition</div>
+    <h1>Desktop <strong>Migu<svg viewBox="0 0 58 50" aria-hidden="true"><path d="M30 46C14 33 1 22 5 11 9 0 22 2 29 14 34 0 51 1 54 13 57 25 43 36 30 46Z"/></svg></strong></h1>
+    <p class="description" data-say="about">{text.about}</p>
+  </section>
+  <div class="scene">
+    <div class="decoration" aria-hidden="true">
+      <svg class="spark" viewBox="0 0 80 88"><path d="M29 3C27 23 23 29 4 33c19 4 23 10 25 30 4-20 7-26 26-30C36 29 33 23 29 3Z"/><path d="M62 48c-2 13-4 16-15 18 11 3 13 6 15 18 2-12 4-15 15-18-11-2-13-5-15-18Z"/></svg>
+      <svg class="spark small" viewBox="0 0 58 66"><path d="M29 3C27 23 23 29 4 33c19 4 23 10 25 30 4-20 7-26 26-30C36 29 33 23 29 3Z"/></svg>
+    </div>
+    <div id="stage">
   <div class="box back" aria-hidden="true">
     <!-- One vanishing point, (170, -105). The flaps are drawn by box.js. -->
     <svg viewBox="0 0 340 112">
@@ -85,95 +112,56 @@ const json = (data) => JSON.stringify(data).replaceAll("<", "\\u003c");
       <path class="flap" id="rear"/>
     </svg>
   </div>
-  <img class="still" src="/images/still.png" alt="">
+  <img width="640" height="600" class="still" src="/images/still.png" alt="">
   <canvas id="pet" role="img" data-label="her" aria-label={text.her}></canvas>
   <div class="box front" id="box">
-    <svg viewBox="0 0 340 112" role="img" data-label="signLabel" aria-label={text.signLabel}>
+    <svg viewBox="0 0 340 112" aria-hidden="true">
       <path class="flap" id="near"/>
       <path class="card" d="M45 38 295 38 295 112 45 112Z"/>
       <text x="170" y="86" text-anchor="middle" data-say="sign">{text.sign}</text>
     </svg>
   </div>
+
+      <button class="replay" type="button" aria-label={text.replay} data-label="replay" hidden></button>
+    </div>
+    <div class="hint">
+      <span id="note" aria-live="polite"></span>
+      <svg viewBox="0 0 80 50" aria-hidden="true"><path d="M73 3C72 32 36 39 8 25m10-6L5 24l6 13"/></svg>
+    </div>
+  </div>
+  <section class="actions" aria-label={text.download} data-label="download">
+    <div class="buttons">
+      <a class="download" id="download" href={windowsZip} download>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4l8.6-1.2v8.3H2zm0 8.8h8.6v8.4L2 20zm10.3-10.2L22 1.2v9.9h-9.7zm0 10.2H22v10l-9.7-1.4z"/></svg>
+        <span data-say="download">{text.download}</span>
+      </a>
+      <a class="github" href={repository}>
+        <img src="/images/github.svg" width="22" height="22" alt="" />
+        GitHub
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16 16 4M5 4h11v11"/></svg>
+      </a>
+    </div>
+    <p class="requirements"><span data-say="windowsNeeds">{text.windowsNeeds}</span> · DirectX 12 · ZIP · <a href={windowsZip + ".sha256"}>SHA-256</a></p>
+  </section>
 </main>
 <footer>
-  <div class="get" role="group" data-label="download" aria-label={text.download}>
-    <div class="picker" id="picker">
-      <div class="menu" id="menu" role="menu" data-label="platform" aria-label={text.platform} hidden>
-        <button type="button" role="menuitemradio" aria-checked="false" data-key="mac" data-file={downloads.mac}>
-          <svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.8 13.1c0-2.2 1.8-3.2 1.9-3.3-1-1.5-2.6-1.7-3.2-1.7-1.4-.1-2.6.8-3.3.8s-1.8-.8-2.9-.8c-1.5 0-2.9.9-3.7 2.2-1.6 2.8-.4 6.9 1.1 9.1.8 1.1 1.7 2.3 2.9 2.3 1.1 0 1.6-.7 3-.7s1.8.7 3 .7c1.3 0 2.1-1.1 2.8-2.2.9-1.3 1.2-2.5 1.2-2.6 0 0-2.7-1-2.8-3.8ZM14.6 6.6c.6-.7 1-1.8.9-2.8-.9 0-2 .6-2.7 1.3-.6.7-1 1.7-.9 2.7 1 0 2-.5 2.7-1.2Z"/></svg>
-          <span><b>Mac</b><small data-say="macNeeds">{text.macNeeds}</small></span>
-          <em data-say="best" hidden>{text.best}</em>
-        </button>
-        <button type="button" role="menuitemradio" aria-checked="false" data-key="windows" data-file={downloads.windows}>
-          <svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.1 10.7 4v7.4H3V5.1Zm0 7.5h7.7V20L3 18.9v-6.3Zm8.9-8.8L21 2.5v8.9h-9.1V3.8Zm0 8.8H21v8.9l-9.1-1.3v-7.6Z"/></svg>
-          <span><b>Windows</b><small data-say="windowsNeeds">{text.windowsNeeds}</small></span>
-          <em data-say="best" hidden>{text.best}</em>
-        </button>
-        <button type="button" role="menuitemradio" aria-checked="false" data-key="linux" data-file={downloads.linux}>
-          <svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM8 9l3 3-3 3M13 15h3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          <span><b>Linux</b><small data-say="linuxNeeds">{text.linuxNeeds}</small></span>
-          <em data-say="best" hidden>{text.best}</em>
-        </button>
-      </div>
-      <button type="button" class="chosen" id="chosen" aria-haspopup="menu" aria-expanded="false" aria-controls="menu">
-        <svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.8 13.1c0-2.2 1.8-3.2 1.9-3.3-1-1.5-2.6-1.7-3.2-1.7-1.4-.1-2.6.8-3.3.8s-1.8-.8-2.9-.8c-1.5 0-2.9.9-3.7 2.2-1.6 2.8-.4 6.9 1.1 9.1.8 1.1 1.7 2.3 2.9 2.3 1.1 0 1.6-.7 3-.7s1.8.7 3 .7c1.3 0 2.1-1.1 2.8-2.2.9-1.3 1.2-2.5 1.2-2.6 0 0-2.7-1-2.8-3.8ZM14.6 6.6c.6-.7 1-1.8.9-2.8-.9 0-2 .6-2.7 1.3-.6.7-1 1.7-.9 2.7 1 0 2-.5 2.7-1.2Z"/></svg>
-        <span><b>Mac</b><small data-say="macNeeds">{text.macNeeds}</small></span>
-        <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-      </button>
-    </div>
-    <a class="download" id="download" href={downloads.mac} data-say="download" download>{text.download}</a>
-    <a class="github" href={repository} target="_blank" rel="noopener noreferrer" title="GitHub">
-      <img src="/images/github.svg" alt="GitHub" width="22" height="22">
-    </a>
-  </div>
-  <p class="status" id="status" hidden></p>
-  <div class="help-links">
-    <button type="button" class="how" id="how" data-say="how">{text.how}</button>
-    <details class="pet-info">
-      <summary class="how" data-say="intro">{text.intro}</summary>
-      <div class="info">
-        <p data-say="about">{text.about}</p>
-        <p data-say="playTips">{text.playTips}</p>
-        <h2 data-say="platforms">{text.platforms}</h2>
-        <ul>
-          <li><a href={downloads.mac} download>Mac</a> · <span data-say="macNeeds">{text.macNeeds}</span></li>
-          <li><a href={downloads.windows} download>Windows</a> · <span data-say="windowsNeeds">{text.windowsNeeds}</span></li>
-          <li><a href={downloads.linux} download>Linux</a> · <span data-say="linuxNeeds">{text.linuxNeeds}</span></li>
-        </ul>
-        <nav data-label="languages" aria-label={text.languages}>
-          <a href="ko/" lang="ko" hreflang="ko">한국어</a>
-          <a href="en/" lang="en" hreflang="en">English</a>
-          <a href="ja/" lang="ja" hreflang="ja">日本語</a>
-          <a href="zh/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a>
-        </nav>
-      </div>
-    </details>
-  </div>
   <div class="credits">
-    <p class="artist"><span data-say="design">{text.design}</span> <a href={profiles.designer} data-say="designer" title="X">{text.designer}</a></p>
-    <p class="artist"><span data-say="modeling">{text.modeling}</span> <a href={profiles.modeler} data-say="modeler" title="X">{text.modeler}</a></p>
-    <p><span data-say="fan">{text.fan}</span> Hatsune Miku © Crypton Future Media, INC. 2007 <a href="https://piapro.jp/license/pcl/summary">PCL</a></p>
+    <p><span data-say="original">{text.original}</span> <a href={profiles.original}>Mercen</a></p>
+    <p><span data-say="design">{text.design}</span> <a href={profiles.designer} data-say="designer">{text.designer}</a></p>
+    <p><span data-say="modeling">{text.modeling}</span> <a href={profiles.modeler} data-say="modeler">{text.modeler}</a></p>
   </div>
+  <p><span data-say="fan">{text.fan}</span> Hatsune Miku © Crypton Future Media, INC. 2007 · <a href="https://piapro.jp/license/pcl/summary">PCL</a></p>
 </footer>
 <dialog id="guide" aria-labelledby="first">
-  <div class="top">
-    <h2 id="first" data-say="how">{text.how}</h2>
-    <button type="button" class="close" id="close" data-label="close" aria-label={text.close}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button>
-  </div>
-  <p class="signing-note" id="signing-note" data-say="why">{text.why}</p>
-  <div class="tabs" id="tabs" role="group" data-label="platform" aria-label={text.platform}>
-    <button type="button" data-system="mac"><svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.8 13.1c0-2.2 1.8-3.2 1.9-3.3-1-1.5-2.6-1.7-3.2-1.7-1.4-.1-2.6.8-3.3.8s-1.8-.8-2.9-.8c-1.5 0-2.9.9-3.7 2.2-1.6 2.8-.4 6.9 1.1 9.1.8 1.1 1.7 2.3 2.9 2.3 1.1 0 1.6-.7 3-.7s1.8.7 3 .7c1.3 0 2.1-1.1 2.8-2.2.9-1.3 1.2-2.5 1.2-2.6 0 0-2.7-1-2.8-3.8ZM14.6 6.6c.6-.7 1-1.8.9-2.8-.9 0-2 .6-2.7 1.3-.6.7-1 1.7-.9 2.7 1 0 2-.5 2.7-1.2Z"/></svg>Mac</button>
-    <button type="button" data-system="windows"><svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.1 10.7 4v7.4H3V5.1Zm0 7.5h7.7V20L3 18.9v-6.3Zm8.9-8.8L21 2.5v8.9h-9.1V3.8Zm0 8.8H21v8.9l-9.1-1.3v-7.6Z"/></svg>Windows</button>
-    <button type="button" data-system="linux"><svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM8 9l3 3-3 3M13 15h3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Linux</button>
-  </div>
-  <div class="lesson" id="lesson">
-    <div>
-      <div class="film" id="film" role="img" data-label="film" aria-label={text.film}><div class="set" id="set"></div></div>
-      <button type="button" class="pause" id="pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg><span></span></button>
-    </div>
-    <ol class="steps" id="steps"></ol>
-  </div>
-  <ol class="steps linux-steps" id="linux-steps" hidden></ol>
+  <form method="dialog"><button type="submit" data-label="close" aria-label={text.close}>×</button></form>
+  <h2 id="first" data-say="how">{text.how}</h2>
+  <ol>
+    <li data-say="extract">{text.extract}</li>
+    <li><span data-say="launch">{text.launch}</span> <b>Desktop Migu - Redhead.exe</b></li>
+    <li data-say="tutorial">{text.tutorial}</li>
+  </ol>
+  <p data-say="playTips">{text.playTips}</p>
+  <p class="notice" data-say="why">{text.why}</p>
 </dialog>
 </body>
 </html>

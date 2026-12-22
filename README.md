@@ -2,31 +2,21 @@
 
 **English** · [한국어](README.ko.md) · [日本語](README.ja.md) · [简体中文](README.zh-CN.md)
 
+[Try Migu on Feednom](https://migu.feednom.com/) · [Download for Windows x64](https://migu.feednom.com/downloads/Desktop-Migu-Redhead-Windows-x64.zip) · [SHA-256](https://migu.feednom.com/downloads/Desktop-Migu-Redhead-Windows-x64.zip.sha256)
+
 <img align="right" src="web/public/images/still.png" alt="The redhead plush in her black peaked cap" width="160">
 
-This local edition keeps the original plush rig, expressions and voices. Brush the fringe upward to tip the cap back, or pat the cap to cheer her up. The outfit and cap live in [the model](assets/models/miku-plush.glb). The [face shader](src/shaders/cel.wgsl) adds ruby eyes and [the rig](src/rig.rs) moves the cap during play.
-
-**To run this edition**, use the locally built executable or [build from source](#build-from-source). The GitHub downloads and update notifications below refer to the original project and its teal character.
+This edition keeps the original plush rig, expressions and voices. Brush the fringe upward to tip the cap back, or pat the cap to cheer her up. The outfit and cap live in [the model](assets/models/miku-plush.glb). The [face shader](src/shaders/cel.wgsl) adds ruby eyes and [the rig](src/rig.rs) moves the cap during play.
 
 Meet **Migu**, a 3D desktop pet who swings from your cursor and perches on the edges of your windows. Desktop Migu is an unofficial Hatsune Miku fan project built with Rust and wgpu.
 
 Shake your cursor from side to side two or three times. When Migu runs over and grabs it with both hands, give her a gentle swing. If you swing too hard and she starts to sulk, try patting her head.
 
-## Original project downloads
+## Download the Redhead Edition
 
-Download the [Mac ZIP for Apple silicon](https://github.com/mercen-lee/desktop-migu/releases/latest/download/Desktop-Migu-macOS-arm64.zip) or the [Windows x64 ZIP](https://github.com/mercen-lee/desktop-migu/releases/latest/download/Desktop-Migu-Windows-x64.zip). Unzip it and open `Desktop Migu.app` or `Desktop Migu.exe`.
+Quit any running copy, extract the ZIP and open `Desktop Migu - Redhead.exe`. This unsigned build requires Windows 10 or 11 x64 with DirectX 12. Follow the tutorial and pick Migu up to bring her onto your desktop. For macOS and Linux, [build from source](#build-from-source).
 
-On Linux x64, look for `Desktop-Migu-Linux-x64.tar.gz` on the [latest release page](https://github.com/mercen-lee/desktop-migu/releases/latest). Extract it and run `./migu` from the extracted directory. If the archive is missing, [build from source](#build-from-source). The [Fedora guide](#running-on-fedora) covers dependencies and desktop support.
-
-The tutorial opens on your first launch. Pick Migu up at the end to bring her onto your desktop.
-
-### Updates
-
-Click the Migu icon in the menu bar or system tray to see your current version. The app checks [GitHub Releases](https://github.com/mercen-lee/desktop-migu/releases/latest) for the latest stable release at launch and every 12 hours after that. If the check fails, it retries in an hour. You can also check again from the menu.
-
-When a new version appears, choose **Update to vX.Y.Z and Restart**. The app downloads the archive only when you click. It checks the file size, SHA-256 digest and publisher’s signature before replacing the app. Your settings carry over. If verification fails, the current app keeps running.
-
-The menu offers **Open Download Page** if the installed app lacks the publisher’s public key, the release lacks a matching archive or signature, or the app cannot write to its installation folder. This also applies if your system lacks OpenSSH’s `ssh-keygen -Y verify` command. On Linux, the updater uses `curl`, `tar`, `sha256sum` and `ssh-keygen`.
+The tray menu opens [the official website](https://migu.feednom.com/). Update checks use [this fork’s releases](https://github.com/kennethstarkrl/desktop-migu-redhead/releases). The current download is hosted directly on Feednom, so check the website for the newest ZIP.
 
 ## Playing with Migu
 
@@ -62,7 +52,7 @@ Append `-- --windowed` to keep Migu in a window or `-- --tutorial` to replay the
 
 | Platform | Requirements |
 | --- | --- |
-| macOS | The packaging script builds for your Mac’s architecture. The website offers a build for Apple silicon. |
+| macOS | The packaging script builds for your Mac’s architecture. |
 | Windows | Desktop mode requires DirectX 12. |
 | Linux | Install the ALSA and Wayland/X11 development libraries. See the Fedora instructions below. |
 
@@ -126,15 +116,11 @@ npm --prefix web ci
 npm --prefix web run dev
 ```
 
-Open the [local site](http://localhost:4321/). Edit [the translations](web/words.json) for the four language versions. Run `tools/web.sh` to build the site in `dist/site/`. The website uses Google Tag Manager.
+Open the [local site](http://localhost:4321/). Edit [the translations](web/words.json) for the four language versions. Run `tools/web.sh` to build the site in `dist/site/`.
 
 ## Releases and deployment
 
-- Push a tag such as `v1.2.3` to run the [release workflow](.github/workflows/release.yml). It builds macOS arm64, Windows x64 and Linux x64 archives using the version in the tag and publishes them to GitHub Releases. If you publish a stable release in GitHub’s UI, the workflow adds missing files and leaves existing ones in place.
-- The website links to the release GitHub marks as latest. Keep archive names consistent with the [download links](web/src/site.js).
-- The [website workflow](.github/workflows/web.yml) runs after a release or when site or demo changes reach `main`. It deploys the latest `main` to Vercel once the latest stable release includes both ZIP files and the Linux tar.gz archive.
-
-For the initial setup, set the Vercel project root to the repository root and connect `migu.mercen.net`. Add `VERCEL_TOKEN`, `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID` as secrets in the GitHub `Release` environment. The [Vercel configuration](vercel.json) disables automatic Git deployments to avoid duplicate builds.
+After building, put `Desktop-Migu-Redhead-Windows-x64.zip` and its `.zip.sha256` file in `dist/site/downloads/` before publishing the static site at [migu.feednom.com](https://migu.feednom.com/). The [original project](https://github.com/mercen-lee/desktop-migu)’s Vercel workflow is separate from this deployment.
 
 ### Signing updates
 

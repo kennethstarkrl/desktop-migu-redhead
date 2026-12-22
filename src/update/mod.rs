@@ -15,7 +15,6 @@ use std::{
 };
 
 pub const VERSION: &str = env!("MIGU_VERSION");
-const RELEASES: &str = "https://github.com/mercen-lee/desktop-migu/releases/latest";
 const INTERVAL: Duration = Duration::from_secs(12 * 60 * 60);
 const RETRY: Duration = Duration::from_secs(60 * 60);
 pub(crate) const COUNT: &str = "MIGU_UPDATED_COUNT";
@@ -140,7 +139,7 @@ impl Updates {
     pub fn click(&mut self, proxy: &Proxy) {
         match self.status {
             Status::Current | Status::CheckFailed => self.check(proxy),
-            Status::Manual(_) => crate::tray::open_url(RELEASES),
+            Status::Manual(_) => crate::tray::open_website(),
             Status::Available(_) | Status::InstallFailed => {
                 if let Some(release) = self.release.clone() {
                     self.start(proxy, Status::Installing, move || {

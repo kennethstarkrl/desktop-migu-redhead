@@ -1,92 +1,25 @@
-import { burst, hide, shut, still } from "./box.js";
-import { teach } from "./guide.js";
+import { burst, hide, still } from "./box.js";
 
 const $ = (id) => document.getElementById(id);
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
+const guide = $("guide");
+$("how").onclick = () => guide.showModal();
+guide.addEventListener("click", (event) => {
+  if (event.target !== guide) return;
+  const r = guide.getBoundingClientRect();
+  if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) guide.close();
+});
 
-// Suggest the file for this computer, and let people pick another platform.
-const chosen = $("chosen");
-const menu = $("menu");
-const options = [...menu.querySelectorAll("button")];
-let system;
-const pick = (key) => {
-  const option = options.find((o) => o.dataset.key === key);
-  for (const o of options) o.setAttribute("aria-checked", o === option);
-  chosen.querySelector(".logo").replaceWith(option.querySelector(".logo").cloneNode(true));
-  chosen.querySelector("span").replaceWith(option.querySelector("span").cloneNode(true));
-  $("download").href = option.dataset.file;
-  $("download").setAttribute("download", "");
-  system = key;
-};
-const open = (yes) => {
-  menu.hidden = !yes;
-  chosen.setAttribute("aria-expanded", yes);
-};
-chosen.onclick = () => {
-  open(menu.hidden);
-  if (!menu.hidden) (options.find((o) => o.getAttribute("aria-checked") === "true") ?? options[0]).focus();
-};
-for (const option of options) {
-  option.onclick = () => { pick(option.dataset.key); open(false); $("download").focus(); };
-}
-$("picker").addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && !menu.hidden) { open(false); chosen.focus(); }
-  const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
-  if (!step) return;
-  event.preventDefault();
-  if (menu.hidden) return chosen.click();
-  const at = options.indexOf(document.activeElement);
-  options[(at + step + options.length) % options.length].focus();
-});
-$("picker").addEventListener("focusout", (event) => {
-  if (event.relatedTarget && !$("picker").contains(event.relatedTarget)) open(false);
-});
+const languages = document.querySelector(".languages");
+languages.querySelector('[data-lang="' + spoken + '"]').setAttribute("aria-current", "page");
 document.addEventListener("pointerdown", (event) => {
-  if (!$("picker").contains(event.target)) open(false);
+  if (!languages.contains(event.target)) languages.open = false;
 });
-
-const agent = navigator.userAgent;
-const apple = /Mac|iPhone|iPad/.test(agent);
-const phone = /Android|iPhone|iPad/.test(agent) || (apple && navigator.maxTouchPoints > 1);
-const linux = /Linux/.test(agent) && !/Android/.test(agent);
-const linuxX64 = linux && /x86_64|x86-64|amd64|x64/i.test(agent);
-const here = phone ? null : /Windows/.test(agent) ? "windows" : apple ? "mac" : linuxX64 ? "linux" : null;
-const tell = (text) => { $("status").textContent = text; $("status").hidden = false; };
-pick(here ?? (linux ? "linux" : apple ? "mac" : "windows"));
-if (here) options.find((o) => o.dataset.key === here).querySelector("em").hidden = false;
-// Nothing to open on a phone.
-$("how").hidden = phone;
-if (!here && !phone) tell(linux ? say.linuxUnsupported : say.other);
-// A phone can't run her: where the suggestion would be, ask for a computer.
-// Picking a file from the menu still works.
-if (phone) {
-  for (const o of options) o.setAttribute("aria-checked", false);
-  chosen.querySelector(".logo").outerHTML = '<svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M3.5 4h17A1.5 1.5 0 0 1 22 5.5v10a1.5 1.5 0 0 1-1.5 1.5h-17A1.5 1.5 0 0 1 2 15.5v-10A1.5 1.5 0 0 1 3.5 4ZM4 6v9h16V6ZM10 17h4v2h3v2H7v-2h3Z"/></svg>';
-  chosen.querySelector("span").innerHTML = `<b>${say.desktop}</b><small>${say.desktopWhy}</small>`;
-  $("download").setAttribute("href", "#");
-  $("download").removeAttribute("download");
-  system = null;
-}
-// Chromium can report the actual architecture even when its user agent is generic.
-if (here === "mac" || here === "linux") {
-  navigator.userAgentData?.getHighEntropyValues(["architecture", "bitness"]).then(({ architecture, bitness }) => {
-    const unsupported = here === "mac" ? architecture === "x86" : architecture === "arm" || bitness === "32";
-    if (!unsupported) return;
-    for (const o of options) o.querySelector("em").hidden = true;
-    tell(here === "mac" ? say.intel : say.linuxUnsupported);
-  }).catch(() => {});
-}
-
-// Let the download start before showing the setup guide.
-$("how").onclick = () => teach(system);
-$("download").addEventListener("click", (event) => {
-  // Nothing picked yet on a phone: show the choices instead.
-  if (!system) {
-    event.preventDefault();
-    if (menu.hidden) chosen.click();
-    return;
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && languages.open) {
+    languages.open = false;
+    languages.querySelector("summary").focus();
   }
-  if (!phone) setTimeout(() => teach(system));
 });
 
 // The pet herself: the app's own code, sitting in a box on the page.
@@ -98,13 +31,8 @@ const SEAT = 0.52;
 let ratio = 1;
 function measure() {
   const page = stage.getBoundingClientRect();
-  const title = $("title");
-  // On a phone lying on its side the title is out of the way.
-  const beside = getComputedStyle(title).position === "absolute";
-  const room = page.height - (beside ? 0 : title.offsetHeight) - (beside ? 4 : note.textContent ? 60 : 8);
-  const unit = Math.max(60, Math.min(230, (page.width - 12) / 3.4, room / 2.2));
-  // On the root, so the floor below the stage uses her pen too.
-  document.documentElement.style.setProperty("--unit", `${unit}px`);
+  const unit = Math.min((page.width - 12) / 3.4, (page.height - 8) / 2.15);
+  stage.style.setProperty("--unit", `${unit}px`);
   ratio = Math.min(devicePixelRatio || 1, 2);
   return {
     size: [Math.round(page.width * ratio), Math.round(page.height * ratio)],
@@ -115,7 +43,6 @@ function measure() {
 measure();
 document.fonts.ready.then(measure);
 
-// The box also resizes when the app info opens before WebGL starts.
 let pet;
 new ResizeObserver(() => {
   const next = measure();
@@ -136,7 +63,7 @@ async function wake() {
   let held = null;
   let over = false;
   // Inside the closed box she keeps quiet and can't be touched.
-  let out = calm.matches;
+  let out = true;
   let running = out;
   const at = (event) => {
     const r = canvas.getBoundingClientRect();
@@ -213,17 +140,20 @@ async function wake() {
   pet.frame(0, clock());
   stage.classList.add("alive");
   resume();
-  if (out) return;
+  note.textContent = say.pet;
+  if (calm.matches) return;
+  pet.wave();
 
   const appear = async () => {
     await burst(() => { running = true; });
     out = true;
     pet.wave();
   };
-  await appear();
   // Knock on the box, and she does it again.
   let seed = 7;
-  $("box").querySelector(".card").addEventListener("click", async () => {
+  const replay = stage.querySelector(".replay");
+  replay.hidden = false;
+  replay.addEventListener("click", async () => {
     if (!out || held !== null) return;
     away();
     out = false;
@@ -235,18 +165,18 @@ async function wake() {
   });
 }
 
-const asleep = () => { note.textContent = say.asleep; measure(); };
+// Show the portrait while WASM loads and keep it on devices without WebGL.
+still();
+const start = () => {
+  note.textContent = say.asleep;
+  wake().catch(() => { note.textContent = say.asleep; });
+};
 if (calm.matches) {
-  still();
-  // Nothing moves until asked.
   const button = document.createElement("button");
   button.type = "button";
   button.textContent = say.wake;
-  button.onclick = () => { button.remove(); measure(); wake().catch(asleep); };
+  button.onclick = start;
   note.replaceChildren(button);
-  measure();
 } else {
-  shut();
-  // She shows her face even where she can't move.
-  wake().catch(async (error) => { console.error(error); await burst(); asleep(); });
+  start();
 }

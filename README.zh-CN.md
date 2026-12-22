@@ -1,6 +1,8 @@
-# Desktop Migu
+# Desktop Migu · Redhead
 
 [English](README.md) · [한국어](README.ko.md) · [日本語](README.ja.md) · **简体中文**
+
+[在 Feednom 体验](https://migu.feednom.com/zh/) · [下载 Windows x64 版](https://migu.feednom.com/downloads/Desktop-Migu-Redhead-Windows-x64.zip) · [SHA-256](https://migu.feednom.com/downloads/Desktop-Migu-Redhead-Windows-x64.zip.sha256)
 
 <img align="right" src="web/public/images/still.png" alt="坐着的 Fufu" width="160">
 
@@ -9,21 +11,11 @@
 
 试着左右快速晃动鼠标两三次。Fufu 会跑来用双手抓住鼠标，请缓缓地带她荡秋千。要是晃得太猛让她闹别扭了，就轻轻摸摸她的头吧。
 
-## 开始使用
+## 使用红发版
 
-下载 [Apple 芯片 Mac 版 ZIP](https://github.com/mercen-lee/desktop-migu/releases/latest/download/Desktop-Migu-macOS-arm64.zip) 或 [Windows x64 版 ZIP](https://github.com/mercen-lee/desktop-migu/releases/latest/download/Desktop-Migu-Windows-x64.zip)，解压后打开 `Desktop Migu.app` 或 `Desktop Migu.exe`。
+先退出正在运行的应用，解压 ZIP，然后打开 `Desktop Migu - Redhead.exe`。此版本未经签名，需要 Windows 10 或 11（x64）和 DirectX 12。macOS 和 Linux 用户可以从源码构建。
 
-在 Linux x64 上，从[最新发行版](https://github.com/mercen-lee/desktop-migu/releases/latest)下载并解压 `Desktop-Migu-Linux-x64.tar.gz`，然后在解压后的目录中运行 `./migu`。如果找不到该文件，可以[从源码构建](#从源码构建)。所需的库和各桌面环境的支持情况请参阅 [Fedora 安装说明](#在-fedora-上运行)。
-
-首次运行会打开教程窗口。最后把 Fufu 抱起来，就能把她带到桌面上。
-
-### 更新
-
-点击菜单栏或托盘中的 Fufu 图标即可查看当前版本。应用启动时会检查 [GitHub Releases](https://github.com/mercen-lee/desktop-migu/releases/latest) 的最新正式版本，之后每 12 小时检查一次。连接失败后会在一小时后重试，也可以从菜单手动重新检查。
-
-有新版本时，请点击 **更新到 vX.Y.Z 并重新启动**。只有在此时才会下载安装文件，应用会检查大小、SHA-256 和发布者签名，然后替换应用。设置会保留。验证失败时会中止安装，并继续运行现有应用。
-
-如果应用未包含发布者公钥，或者发行版没有本机适用的文件或签名，菜单只会显示 **打开 vX.Y.Z 下载页面**。安装目录没有写入权限，或者系统不支持 OpenSSH 的 `ssh-keygen -Y verify` 时也是如此。在 Linux 上，更新功能使用 `curl`、`tar`、`sha256sum` 和 `ssh-keygen`。
+从系统托盘打开官方网站即可下载最新的 ZIP。应用通过[此分支的发布页面](https://github.com/kennethstarkrl/desktop-migu-redhead/releases)检查更新。
 
 ## 和 Fufu 一起玩
 
@@ -59,7 +51,7 @@ cargo run --release --locked
 
 | 环境 | 运行要求 |
 | --- | --- |
-| macOS | 发布脚本会为当前 Mac 的架构构建。网站提供的是 Apple Silicon 构建。 |
+| macOS | 发布脚本会为当前 Mac 的架构构建。 |
 | Windows | 桌面模式需要 DirectX 12。 |
 | Linux | 需要 ALSA 以及 Wayland/X11 开发库。请参阅下面的 Fedora 安装说明。 |
 
@@ -123,15 +115,11 @@ npm --prefix web ci
 npm --prefix web run dev
 ```
 
-在 [本地网站](http://localhost:4321/) 中查看。修改 [翻译文本](web/words.json) 后，变更会应用到四种语言的网站。使用 `tools/web.sh` 可将部署文件构建到 `dist/site/`。网站使用 Google Tag Manager。
+在 [本地网站](http://localhost:4321/) 中查看。修改 [翻译文本](web/words.json) 后，变更会应用到四种语言的网站。使用 `tools/web.sh` 可将部署文件构建到 `dist/site/`。
 
 ## 发布与部署
 
-- 推送 `v1.2.3` 格式的标签时，[发布工作流](.github/workflows/release.yml) 会使用标签中的版本构建 macOS arm64、Windows x64 和 Linux x64 应用，并上传到 GitHub Releases。直接在 GitHub 发布正式发行版时，工作流只会补充缺少的文件，保留已有文件。
-- 网站会下载 GitHub 中标记为最新的发行版压缩文件。请让 [下载地址](web/src/site.js) 所用的文件名在每个版本中保持一致。
-- [网站部署工作流](.github/workflows/web.yml) 会在 `main` 收到网站或演示相关变更，或发布完成后运行。只有最新正式发行版同时包含 macOS 和 Windows ZIP 以及 Linux tar.gz 时，才会把最新 `main` 部署到 Vercel。
-
-首次连接时，请将 Vercel 项目的根目录设为仓库顶层，并关联 `migu.mercen.net`。在 GitHub 的 `Release` 环境中添加 `VERCEL_TOKEN`、`VERCEL_ORG_ID` 和 `VERCEL_PROJECT_ID` 密钥。为了防止重复部署，已在 [Vercel 设置](vercel.json)中关闭 Git 自动部署。
+构建完成后，将 `Desktop-Migu-Redhead-Windows-x64.zip` 和对应的 `.zip.sha256` 文件放入 `dist/site/downloads/`，再将静态网站部署到 [Feednom](https://migu.feednom.com/zh/)。本网站独立于[原项目](https://github.com/mercen-lee/desktop-migu)的 Vercel 工作流。
 
 ### 更新签名设置
 

@@ -53,9 +53,9 @@ fn update_item(language: Language, status: Status) -> (String, bool) {
     }
 }
 
-const WEBSITE: &str = "https://migu.mercen.net";
+const WEBSITE: &str = "https://migu.feednom.com/";
 
-pub(crate) fn open_url(url: &'static str) {
+pub(crate) fn open_website() {
     use std::process::Command;
 
     // Some desktop launchers wait for the browser to close.
@@ -74,7 +74,7 @@ pub(crate) fn open_url(url: &'static str) {
         #[cfg(not(any(target_os = "macos", windows)))]
         let mut opener = Command::new("xdg-open");
 
-        match opener.arg(url).status() {
+        match opener.arg(WEBSITE).status() {
             Ok(status) if status.success() => {}
             Ok(status) => eprintln!("Could not open {PRODUCT} website: {status}"),
             Err(err) => eprintln!("Could not open {PRODUCT} website: {err}"),
@@ -204,7 +204,7 @@ mod native {
                 } else if let Some((_, percent)) = size_ids.iter().find(|(id, _)| id == &event.id) {
                     Command::SetSize(*percent)
                 } else if event.id == website {
-                    return open_url(WEBSITE);
+                    return open_website();
                 } else if event.id == quit {
                     Command::Quit
                 } else {
@@ -370,7 +370,7 @@ mod native {
                 .into(),
                 StandardItem {
                     label: text.website.into(),
-                    activate: Box::new(|_| open_url(WEBSITE)),
+                    activate: Box::new(|_| open_website()),
                     ..Default::default()
                 }
                 .into(),

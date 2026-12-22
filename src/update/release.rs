@@ -4,8 +4,10 @@ use anyhow::{Context, Result, ensure};
 use serde_json::Value;
 use std::{fs, path::Path};
 
-const API: &str = "https://api.github.com/repos/mercen-lee/desktop-migu/releases/latest";
-const DOWNLOAD_ROOT: &str = "https://github.com/mercen-lee/desktop-migu/releases/download";
+const API: &str =
+    "https://api.github.com/repos/kennethstarkrl/desktop-migu-redhead/releases?per_page=10";
+const DOWNLOAD_ROOT: &str =
+    "https://github.com/kennethstarkrl/desktop-migu-redhead/releases/download";
 const MAX_METADATA: usize = 256 * 1024;
 const MAX_SIGNATURE: u64 = 4096;
 const MAX_ASSET: u64 = 128 * 1024 * 1024;
@@ -120,11 +122,23 @@ pub(super) fn check() -> Result<Option<Release>> {
         output.stdout.len() <= MAX_METADATA,
         "release metadata was too large"
     );
-    parse(&output.stdout, super::ASSET, super::VERSION)
+    latest(&output.stdout, super::ASSET, super::VERSION)
 }
 
-fn parse(input: &[u8], asset_name: &str, current: &str) -> Result<Option<Release>> {
-    let release: Value = serde_json::from_slice(input).context("parse GitHub release metadata")?;
+// The first builds are hosted directly by Feednom. An empty release list is
+// normal and distinct from a failed request to GitHub's latest-release URL.
+fn latest(input: &[u8], asset_name: &str, current: &str) -> Result<Option<Release>> {
+    let releases: Vec<Value> = serde_json::from_slice(input).context("parse GitHub releases")?;
+    for release in releases {
+        if release["draft"] == true || release["prerelease"] == true {
+            continue;
+        }
+        return parse(&release, asset_name, current);
+    }
+    Ok(None)
+}
+
+fn parse(release: &Value, asset_name: &str, current: &str) -> Result<Option<Release>> {
     ensure!(
         release["draft"].as_bool() == Some(false),
         "release is a draft"
@@ -251,25 +265,39 @@ fn sha256(path: &Path) -> Result<String> {
 mod tests {
     use super::*;
 
-    fn metadata(tag: &str, asset: Value) -> Vec<u8> {
+    fn metadata(tag: &str, asset: Value) -> Value {
         serde_json::json!({
             "draft": false,
             "prerelease": false,
             "tag_name": tag,
             "assets": [asset],
         })
-        .to_string()
-        .into_bytes()
     }
 
     fn asset(tag: &str, name: &str, digest: &str) -> Value {
+        // Keep this fixture independent of the updater's URL allowlist.
+        let root = "https://github.com/kennethstarkrl/desktop-migu-redhead/releases/download";
         serde_json::json!({
             "name": name,
             "state": "uploaded",
             "size": 37,
             "digest": digest,
-            "browser_download_url": format!("{DOWNLOAD_ROOT}/{tag}/{name}"),
+            "browser_download_url": format!("{root}/{tag}/{name}"),
         })
+    }
+
+    #[test]
+    fn direct_downloads_need_no_github_release() {
+        let check = |input: &[u8]| latest(input, "Desktop-Migu-test.zip", "1.2.3");
+        assert!(check(b"[]").unwrap().is_none());
+        assert!(check(br#"{"message":"Not Found"}"#).is_err());
+        assert!(check(b"[{}]").is_err());
+        let releases = br#"[
+            {"draft":true,"prerelease":false,"tag_name":"v2.1.0"},
+            {"draft":false,"prerelease":true,"tag_name":"v2.0.0"},
+            {"draft":false,"prerelease":false,"tag_name":"v1.2.4","assets":[]}
+        ]"#;
+        assert_eq!(check(releases).unwrap().unwrap().version, [1, 2, 4]);
     }
 
     #[test]
@@ -278,20 +306,19 @@ mod tests {
         let name = "Desktop-Migu-test.zip";
         let digest = format!("sha256:{}", "1".repeat(64));
         let file = asset(tag, name, &digest);
-        let bytes = metadata(tag, file.clone());
+        let mut data = metadata(tag, file);
         assert!(
-            parse(&bytes, name, "0.9.0")
+            parse(&data, name, "0.9.0")
                 .unwrap()
                 .unwrap()
                 .package
                 .is_none()
         );
-        let mut data: Value = serde_json::from_slice(&bytes).unwrap();
         data["assets"]
             .as_array_mut()
             .unwrap()
             .push(asset(tag, &format!("{name}.sig"), &digest));
-        let parse_release = |data: &Value| parse(&serde_json::to_vec(data).unwrap(), name, "0.9.0");
+        let parse_release = |data: &Value| parse(data, name, "0.9.0");
         let found = parse_release(&data).unwrap().unwrap();
         assert_eq!(found.version, [1, 0, 0]);
         assert_eq!(found.package.unwrap().archive.digest, "1".repeat(64));
@@ -304,15 +331,17 @@ mod tests {
 
     #[test]
     fn older_versions_need_no_asset_and_missing_new_asset_is_manual() {
-        let old = br#"{"draft":false,"prerelease":false,"tag_name":"v1.2.3","assets":[]}"#;
+        let old =
+            serde_json::json!({"draft":false,"prerelease":false,"tag_name":"v1.2.3","assets":[]});
         assert!(
-            parse(old, "Desktop-Migu-test.zip", "1.2.3")
+            parse(&old, "Desktop-Migu-test.zip", "1.2.3")
                 .unwrap()
                 .is_none()
         );
-        let new = br#"{"draft":false,"prerelease":false,"tag_name":"v1.2.4","assets":[]}"#;
+        let new =
+            serde_json::json!({"draft":false,"prerelease":false,"tag_name":"v1.2.4","assets":[]});
         assert!(
-            parse(new, "Desktop-Migu-test.zip", "1.2.3")
+            parse(&new, "Desktop-Migu-test.zip", "1.2.3")
                 .unwrap()
                 .unwrap()
                 .package
@@ -325,19 +354,25 @@ mod tests {
         let name = "Desktop-Migu-test.zip";
         let tag = "v1.10.0";
         let valid = asset(tag, name, &format!("sha256:{}", "1".repeat(64)));
-        let bytes = metadata(tag, valid.clone());
-        assert!(parse(&bytes, name, "1.9.9").unwrap().is_some());
-        assert!(parse(&bytes, name, "2.0.0").unwrap().is_none());
+        let release = metadata(tag, valid.clone());
+        assert!(parse(&release, name, "1.9.9").unwrap().is_some());
+        assert!(parse(&release, name, "2.0.0").unwrap().is_none());
         for field in ["draft", "prerelease"] {
-            let mut data: Value = serde_json::from_slice(&bytes).unwrap();
+            let mut data = release.clone();
             data[field] = Value::Bool(true);
-            assert!(parse(&serde_json::to_vec(&data).unwrap(), name, "1.0.0").is_err());
+            assert!(parse(&data, name, "1.0.0").is_err());
         }
         for (field, value) in [
             ("state", Value::from("starter")),
             (
                 "browser_download_url",
                 Value::from("https://example.com/update.zip"),
+            ),
+            (
+                "browser_download_url",
+                Value::from(format!(
+                    "https://github.com/mercen-lee/desktop-migu/releases/download/{tag}/{name}"
+                )),
             ),
             ("size", Value::from(0)),
             ("size", Value::from(MAX_ASSET + 1)),

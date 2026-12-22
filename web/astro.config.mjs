@@ -1,7 +1,7 @@
 import { defineConfig } from "astro/config";
 
 export default defineConfig({
-  site: "https://migu.mercen.net",
+  site: "https://migu.feednom.com",
   output: "static",
   outDir: "../dist/site",
   trailingSlash: "always",

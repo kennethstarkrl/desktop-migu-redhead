@@ -1,6 +1,8 @@
-# Desktop Migu
+# Desktop Migu · Redhead
 
 [English](README.md) · **한국어** · [日本語](README.ja.md) · [简体中文](README.zh-CN.md)
+
+[Feednom에서 만나기](https://migu.feednom.com/ko/) · [Windows x64 다운로드](https://migu.feednom.com/downloads/Desktop-Migu-Redhead-Windows-x64.zip) · [SHA-256](https://migu.feednom.com/downloads/Desktop-Migu-Redhead-Windows-x64.zip.sha256)
 
 <img align="right" src="web/public/images/still.png" alt="앉아 있는 밐빵이" width="160">
 
@@ -9,21 +11,11 @@ Rust와 wgpu로 만든 하츠네 미쿠 비공식 팬 프로젝트입니다.
 
 커서를 좌우로 두세 번 흔들어 보세요. 밐빵이가 달려와 두 손으로 커서를 잡으면 천천히 그네를 태워 주세요. 너무 세게 흔들어서 토라졌다면 머리를 살살 쓰다듬어 주세요.
 
-## 실행하기
+## 레드헤드 에디션 실행하기
 
-[Apple Silicon Mac용 ZIP](https://github.com/mercen-lee/desktop-migu/releases/latest/download/Desktop-Migu-macOS-arm64.zip) 또는 [Windows x64용 ZIP](https://github.com/mercen-lee/desktop-migu/releases/latest/download/Desktop-Migu-Windows-x64.zip)을 받아 압축을 풀고 `Desktop Migu.app` 또는 `Desktop Migu.exe`를 여세요.
+실행 중인 앱을 종료하고 ZIP 파일의 압축을 푼 뒤 `Desktop Migu - Redhead.exe`를 여세요. 서명되지 않은 이 빌드는 Windows 10 또는 11(x64)과 DirectX 12가 필요합니다. macOS와 Linux에서는 소스에서 빌드하세요.
 
-Linux x64에서는 [최신 릴리스](https://github.com/mercen-lee/desktop-migu/releases/latest)에서 `Desktop-Migu-Linux-x64.tar.gz`를 받아 압축을 풀고 폴더 안에서 `./migu`를 실행하세요. 파일이 없다면 [소스에서 빌드](#소스에서-빌드하기)할 수 있습니다. 필요한 라이브러리와 데스크톱별 지원 범위는 [Fedora 설치 안내](#fedora에서-실행하기)를 참고하세요.
-
-처음에는 튜토리얼 창이 열립니다. 마지막에 밐빵이를 들어 올리면 바탕화면으로 데려올 수 있어요.
-
-### 업데이트하기
-
-메뉴 막대나 트레이의 밐빵이 아이콘을 누르면 현재 버전이 보입니다. 실행할 때와 이후 12시간마다 [GitHub Releases](https://github.com/mercen-lee/desktop-migu/releases/latest)에서 최신 정식 버전을 확인합니다. 연결에 실패하면 한 시간 뒤에 다시 확인합니다. 메뉴에서 직접 다시 확인할 수도 있어요.
-
-새 버전이 있으면 **업데이트하고 다시 시작**을 누르세요. 이때만 설치 파일을 받고, 크기와 SHA-256, 배포자 서명을 검사한 뒤 앱을 교체합니다. 설정은 유지됩니다. 검증에 실패하면 설치를 중단하고 기존 앱을 계속 실행합니다.
-
-앱에 배포자 공개키가 없거나 릴리스에 해당 기기용 파일 또는 서명이 없으면 **다운로드 페이지 열기**만 표시됩니다. 설치 폴더에 쓰기 권한이 없거나 시스템에서 OpenSSH의 `ssh-keygen -Y verify`를 지원하지 않을 때도 마찬가지입니다. Linux에서는 업데이트에 `curl`, `tar`, `sha256sum`, `ssh-keygen`을 사용합니다.
+트레이의 공식 홈페이지에서 최신 ZIP을 받을 수 있습니다. 앱은 [이 포크의 릴리스](https://github.com/kennethstarkrl/desktop-migu-redhead/releases)에서 업데이트를 확인합니다.
 
 ## 밐빵이와 놀기
 
@@ -59,7 +51,7 @@ cargo run --release --locked
 
 | 환경 | 실행 조건 |
 | --- | --- |
-| macOS | 배포 스크립트는 현재 Mac의 아키텍처로 빌드합니다. 웹사이트에서 제공하는 빌드는 Apple Silicon용입니다. |
+| macOS | 배포 스크립트는 현재 Mac의 아키텍처로 빌드합니다. |
 | Windows | 데스크톱 모드에는 DirectX 12가 필요합니다. |
 | Linux | ALSA와 Wayland/X11 개발 라이브러리가 필요합니다. 아래 Fedora 설치 안내를 참고하세요. |
 
@@ -123,15 +115,11 @@ npm --prefix web ci
 npm --prefix web run dev
 ```
 
-[로컬 사이트](http://localhost:4321/)에서 확인하세요. [번역 문구](web/words.json)를 바꾸면 네 언어의 페이지에 반영됩니다. `tools/web.sh`로 배포용 파일을 `dist/site/`에 만들 수 있습니다. 웹사이트는 Google 태그 관리자를 사용합니다.
+[로컬 사이트](http://localhost:4321/)에서 확인하세요. [번역 문구](web/words.json)를 바꾸면 네 언어의 페이지에 반영됩니다. `tools/web.sh`로 배포용 파일을 `dist/site/`에 만들 수 있습니다.
 
 ## 릴리스와 배포
 
-- `v1.2.3` 형식의 태그를 푸시하면 [릴리스 워크플로](.github/workflows/release.yml)가 태그의 버전으로 macOS arm64, Windows x64, Linux x64 앱을 빌드해 GitHub Releases에 올립니다. GitHub에서 직접 정식 릴리스를 게시한 경우에는 기존 파일을 유지하고 누락된 파일만 추가합니다.
-- 홈페이지는 GitHub에서 최신으로 지정한 릴리스의 압축 파일을 내려받습니다. [다운로드 주소](web/src/site.js)에 쓰는 파일명은 각 버전에서 동일하게 유지하세요.
-- [웹 배포 워크플로](.github/workflows/web.yml)는 `main`에 웹사이트나 데모 관련 변경이 올라오거나 릴리스가 완료되면 실행됩니다. 최신 정식 릴리스에 macOS와 Windows용 ZIP, Linux용 tar.gz가 모두 준비된 경우에만 최신 `main`을 Vercel에 배포합니다.
-
-처음 연결할 때는 Vercel 프로젝트의 루트 디렉터리를 저장소 최상위로 설정하고 `migu.mercen.net`을 연결하세요. GitHub의 `Release` 환경에 `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`를 시크릿으로 등록합니다. 중복 배포를 막기 위해 [Vercel 설정](vercel.json)에서 Git 자동 배포를 껐습니다.
+빌드한 뒤 `Desktop-Migu-Redhead-Windows-x64.zip`과 `.zip.sha256` 파일을 `dist/site/downloads/`에 넣고 [Feednom](https://migu.feednom.com/ko/)에 정적 사이트를 배포합니다. [원본 프로젝트](https://github.com/mercen-lee/desktop-migu)의 Vercel 워크플로는 별도입니다.
 
 ### 업데이트 서명 설정
 
