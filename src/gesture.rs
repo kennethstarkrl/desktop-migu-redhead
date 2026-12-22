@@ -3,7 +3,7 @@
 use crate::{
     brain::{Action, Brain, Intent},
     render::Drawing,
-    rig::{BANG, CAP, FACE, Hit, LOCKS, Rig, TAILS},
+    rig::{BANG, CAP, FACE, HAT, Hit, LOCKS, Rig, TAILS},
 };
 use glam::Vec2;
 
@@ -135,7 +135,7 @@ pub struct Gesture {
     last_call: f32,
 }
 fn hair(part: usize) -> bool {
-    part == BANG || part == CAP || LOCKS.contains(&part)
+    part == BANG || part == CAP || LOCKS.contains(&part) || HAT.contains(&part)
 }
 fn crown(hit: Hit) -> bool {
     hair(hit.part) || hit.part == FACE

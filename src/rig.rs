@@ -17,6 +17,8 @@ pub const BANG: usize = 2;
 pub const FOLD: f32 = 1.289;
 pub const LOCKS: [usize; 2] = [3, 4];
 pub const TAILS: [usize; 2] = [5, 6];
+// The silver pins, cap and visor occupy the old headphone and clasp slots.
+pub const HAT: [usize; 4] = [7, 8, 9, 10];
 pub const VEST: usize = 11;
 pub const TIE: usize = 12;
 pub const SKIRT: usize = 13;
@@ -525,13 +527,29 @@ impl Rig {
     pub fn deform(&self, p: &Pose, g: &[Mat4], out: &mut [Vec3]) {
         let pal: Vec<_> = self.joints.iter().map(|&(i, m)| g[i] * m).collect();
 
+        // Tip the rigid cap back as the brushed fringe clears the visor.
+        // Work in bind space so this follows the head even when upside down.
+        let brush = (p.keys[3] + p.keys[4]).clamp(0., 1.);
+        let tilt = crate::brain::ease(brush, 0.33, 1.);
+        let pivot = Vec3::new(0., 1.246, -0.035);
+        let hat = Mat4::from_translation(pivot + Vec3::Y * (0.073 * tilt))
+            * Mat4::from_rotation_x(-0.84 * tilt)
+            * Mat4::from_translation(-pivot);
         let mut active = Vec::with_capacity(4);
         for (id, part) in self.parts.iter().enumerate() {
+            if HAT.contains(&id) {
+                let head = self.skin[part.vertices.start].joints[0] as usize;
+                let transform = pal[head] * hat;
+                for i in part.vertices.clone() {
+                    out[i] = transform.transform_point3(self.skin[i].bind);
+                }
+                continue;
+            }
             active.clear();
             if id == BANG {
                 // Blender stores left/right endpoints and uniformly spaced
                 // arc correctives. Interpolate just the two surrounding shapes.
-                let step = (p.keys[3] + p.keys[4]).clamp(0., 1.) * (part.deltas.len() - 1) as f32;
+                let step = brush * (part.deltas.len() - 1) as f32;
                 for (i, (key, delta)) in part.deltas.iter().enumerate() {
                     let w = if i < 2 {
                         p.keys[*key]

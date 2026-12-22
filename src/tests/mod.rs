@@ -136,7 +136,7 @@ fn uniform_and_stockings_use_the_embedded_print() {
             .filter(|&i| r.fabric[i].mat == mat)
             .peekable();
         assert!(panel.peek().is_some());
-        assert!(panel.all(|i| swatch(i).iter().all(|&c| c > 245)));
+        assert!(panel.all(|i| swatch(i) == [39, 36, 47]));
     }
     for part in rig::LEGS {
         let ring = |height: f32| {
@@ -149,8 +149,8 @@ fn uniform_and_stockings_use_the_embedded_print() {
             )
         };
         assert!(ring(0.27)[0] > 245);
-        assert!(ring(0.232)[0] < 80 && ring(0.232)[1] > 180);
-        assert!(ring(0.19)[0] > 120 && ring(0.19)[1] < 150);
+        assert_eq!(ring(0.232), [23, 22, 30], "cuff");
+        assert_eq!(ring(0.19), [43, 39, 51], "stocking");
     }
 }
 
@@ -754,6 +754,11 @@ fn spontaneous_play() {
     assert!(visited.len() >= 8);
     assert!(bad.is_empty(), "{bad:?}");
 }
+
+fn red_hair(rgb: &[u8]) -> bool {
+    rgb[0] > 170 && rgb[1] < 85 && rgb[2] < 100
+}
+
 #[test]
 fn rendered_face_and_back() {
     let r = rig();
@@ -767,7 +772,7 @@ fn rendered_face_and_back() {
             img.as_chunks::<4>()
                 .0
                 .iter()
-                .filter(|c| c[0] < 85 && c[1] > 160 && c[2] > 160)
+                .filter(|c| red_hair(*c))
                 .count()
                 > 2500
         );
@@ -869,6 +874,33 @@ fn centre_folds_on_a_shared_row() {
 }
 
 #[test]
+fn the_peaked_cap_tilts_as_one_piece_for_the_fringe() {
+    let r = rig();
+    let mut pose = r.rest.clone();
+    let g = r.globals(&pose);
+    let mut points = vec![Vec3::ZERO; r.skin.len()];
+    let [pin, _, _, visor] = rig::HAT.map(|id| r.parts[id].vertices.start);
+    let head = r.skin[pin].joints[0];
+    for id in rig::HAT {
+        for v in &r.skin[r.parts[id].vertices.clone()] {
+            assert_eq!(v.joints[0], head);
+            assert_eq!(v.w[0], 1.);
+        }
+    }
+    r.deform(&pose, &g, &mut points);
+    let span = points[pin].distance(points[visor]);
+    let rest = points[visor];
+    for lift in [-1., -0.5, 0., 0.5, 1.] {
+        pose.brush(lift);
+        r.deform(&pose, &g, &mut points);
+        assert!((points[pin].distance(points[visor]) - span).abs() < 1e-5);
+        if lift.abs() == 1. {
+            assert!(points[visor].y > rest.y + 0.1);
+        }
+    }
+}
+
+#[test]
 fn lifted_edge_meets_the_forehead() {
     let r = rig();
     let mut cam = capture::Camera::new(r, 336, 336, 1.).unwrap();
@@ -908,17 +940,18 @@ fn lifted_edge_meets_the_forehead() {
         for i in 1..9 {
             let q = centre.lerp(p.drawing.points[tip].truncate(), i as f32 / 10.);
             let c = pixel(q);
-            assert!(c[0] < 100 && c[1] > 150, "{q} {c:?}");
+            assert!(red_hair(c), "{q} {c:?}");
         }
-        // A single ink line joining the two wings, mint immediately above it
+        // A single ink line joining the two wings, red immediately above it
         // and the uncovered forehead immediately underneath it.
         for i in 1..10 {
             let q = a.lerp(b, i as f32 / 10.);
             let above = pixel(q + Vec2::Y * 0.036);
             let below = pixel(q - Vec2::Y * 0.036);
-            assert!(above[0] < 100 && above[1] > 150, "{q} {above:?}");
+            assert!(red_hair(above), "{q} {above:?}");
             assert!(below[0] > 230 && below[1] > 200, "{q} {below:?}");
-            assert!(pixel(q)[1] < 100, "{q} {:?}", pixel(q));
+            let ink = pixel(q);
+            assert!(ink[0] < 110 && ink[1] < 100, "{q} {ink:?}");
         }
     }
 }
@@ -1685,6 +1718,12 @@ fn blinking_keeps_both_cheeks_and_the_mouth_still() -> Result<()> {
             )?;
         }
         if n == 0 {
+            // Check the ruby inset on both sides, away from the red hair.
+            for x in [200, 331] {
+                let i = 4 * (273 * 512 + x);
+                let [r, g, b]: [u8; 3] = pixels[i..i + 3].try_into().unwrap();
+                assert!(r > 125 && g < 55 && b < 75, "eye at {x}: {r} {g} {b}");
+            }
             before = pixels;
             continue;
         }
@@ -1968,7 +2007,10 @@ fn skirt_keeps_its_original_widths_and_thin_trim_above_the_boot_cuffs() -> Resul
             .filter(|&px| {
                 let y = px as f32 / cam.view.scale;
                 let [r, g, b] = rgb(0., y);
-                heights.contains(&y) && r < 110 && g > 155 && b > 150
+                heights.contains(&y)
+                    && r.abs_diff(105) <= 17
+                    && g.abs_diff(94) <= 17
+                    && b.abs_diff(112) <= 17
             })
             .count() as i32;
         if act == Stand {
@@ -1979,7 +2021,7 @@ fn skirt_keeps_its_original_widths_and_thin_trim_above_the_boot_cuffs() -> Resul
                 assert!(r < 165 && g < 165 && b > r, "boot {r} {g} {b}");
             }
         } else {
-            assert_eq!(rgb(0., 0.083), [64, 66, 83], "lining");
+            assert_eq!(rgb(0., 0.083), [31, 28, 37], "lining");
         }
     }
     // Front-view widths measured on the original standing and sitting poses.
@@ -2031,10 +2073,10 @@ fn hanging_hem_has_one_continuous_lining() -> Result<()> {
         &pixels[k..k + 3]
     };
     for y in 86..=119 {
-        assert_eq!(rgb(118, y), [64, 66, 83], "center at {y}");
+        assert_eq!(rgb(118, y), [31, 28, 37], "center at {y}");
     }
     for x in [45, 191] {
-        assert_eq!(rgb(x, 112), [64, 66, 83], "side at {x}");
+        assert_eq!(rgb(x, 112), [31, 28, 37], "side at {x}");
     }
     for x in [100, 136] {
         assert!(rgb(x, 91)[0] > 245, "inner leg at {x}");
@@ -2081,7 +2123,14 @@ fn seated_hem_covers_the_lap_from_both_sides() -> Result<()> {
                 let offset = 4 * (xy.x + xy.y * 384) as usize;
                 let rgb = &pixels[offset..offset + 3];
                 if rgb[0] > 219 && rgb[1] > 200 && rgb[2] > 200 {
-                    errors.push(format!("gap at {yaw} {q}: {rgb:?}"));
+                    // A hand can cover the lap in a three-quarter view.
+                    let center = cam.view.world(xy.as_vec2() + Vec2::splat(0.5));
+                    let hand = p.drawing.pick(r, center).is_some_and(|hit| {
+                        hit.part == rig::SKIN && hit.bind_position(r).x.abs() > 0.23
+                    });
+                    if !hand {
+                        errors.push(format!("gap at {yaw} {q}: {rgb:?}"));
+                    }
                 }
                 if yaw == 0. && j <= 2 && k.abs() < 2 {
                     assert_eq!(p.drawing.pick(r, q).unwrap().part, rig::SKIRT, "{q}");
@@ -2354,11 +2403,7 @@ fn touch_can_stroke_just_outside_the_curved_crown() {
     let r = rig();
     let view = View::new(1024, 704, 1.);
     let mut p = pet();
-    let top = p.drawing.points[r.parts[rig::CAP].vertices.clone()]
-        .iter()
-        .max_by(|a, b| a.y.total_cmp(&b.y))
-        .unwrap();
-    let q = p.drawing.screen_point(top.truncate()) + Vec2::Y * 0.018;
+    let q = outline_point(&p, Vec2::Y) + Vec2::Y * 0.018;
     let mut input = touch::TouchInput::default();
     for (phase, dx, t) in [(Started, 0., 0.), (Moved, 0.15, 0.16), (Moved, 0.05, 0.27)] {
         let pos = q + Vec2::X * dx;
@@ -2726,14 +2771,14 @@ fn wrists_follow_low_targets_and_meet_at_the_pin() {
 }
 
 #[test]
-fn collar_and_hem_are_plain_white() -> Result<()> {
+fn collar_and_hem_are_plain_charcoal() -> Result<()> {
     let mut p = pet();
     p.brain.manual = true;
     p.brain.enter(Stand);
     p.brain.view_angle = Some(0.);
     steps(&mut p, 17);
     p.drawing.comics = false;
-    // Render each panel in isolation so the tie and the skirt trim don't
+    // Render each panel in isolation so the chest print and skirt trim don't
     // count as coloured pixels on the shirt.
     let mut r = Rig::load()?;
     let vest = r.indices[r.parts[rig::VEST].indices.clone()].to_vec();
@@ -2751,17 +2796,19 @@ fn collar_and_hem_are_plain_white() -> Result<()> {
         cam.view.origin = Vec2::new(160., 160. + 0.64 * cam.view.scale);
         cam.view.paper = wgpu::Color::TRANSPARENT;
         let image = cam.frame(&p.drawing)?;
-        let mut white = 0;
+        let mut charcoal = 0;
         for &[r, g, b, a] in image.as_chunks::<4>().0 {
             if a > 245 {
+                // Opaque edge pixels blend the charcoal cloth with the brown outline.
                 assert!(
-                    g <= r.saturating_add(4) && b <= r.saturating_add(4),
-                    "coloured trim on panel {mat}"
+                    (35..=67).contains(&r) && (32..=54).contains(&g) && (43..=56).contains(&b),
+                    "unexpected trim on panel {mat}: {r} {g} {b}"
                 );
-                white += usize::from(r > 248 && g > 248 && b > 242);
+                charcoal +=
+                    usize::from(r.abs_diff(39) <= 2 && g.abs_diff(36) <= 2 && b.abs_diff(47) <= 2);
             }
         }
-        assert!(white > 400, "missing white cloth on panel {mat}");
+        assert!(charcoal > 400, "missing charcoal cloth on panel {mat}");
     }
     Ok(())
 }

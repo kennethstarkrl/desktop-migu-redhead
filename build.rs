@@ -31,7 +31,7 @@ fn main() {
                     format!("MIGU_VERSION_MAJOR={major}"),
                     format!("MIGU_VERSION_MINOR={minor}"),
                     format!("MIGU_VERSION_PATCH={patch}"),
-                    format!(r#"MIGU_VERSION_STRING=\"{version}\""#),
+                    format!("MIGU_VERSION_STRING=\"{version}\""),
                 ],
                 ["assets/icons"],
             ),

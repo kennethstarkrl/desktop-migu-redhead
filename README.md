@@ -1,14 +1,18 @@
-# Desktop Migu
+# Desktop Migu · Redhead
 
 **English** · [한국어](README.ko.md) · [日本語](README.ja.md) · [简体中文](README.zh-CN.md)
 
-<img align="right" src="web/public/images/still.png" alt="Migu sitting down" width="160">
+<img align="right" src="web/public/images/still.png" alt="The redhead plush in her black peaked cap" width="160">
+
+This local edition keeps the original plush rig, expressions and voices. Brush the fringe upward to tip the cap back, or pat the cap to cheer her up. The outfit and cap live in [the model](assets/models/miku-plush.glb). The [face shader](src/shaders/cel.wgsl) adds ruby eyes and [the rig](src/rig.rs) moves the cap during play.
+
+**To run this edition**, use the locally built executable or [build from source](#build-from-source). The GitHub downloads and update notifications below refer to the original project and its teal character.
 
 Meet **Migu**, a 3D desktop pet who swings from your cursor and perches on the edges of your windows. Desktop Migu is an unofficial Hatsune Miku fan project built with Rust and wgpu.
 
 Shake your cursor from side to side two or three times. When Migu runs over and grabs it with both hands, give her a gentle swing. If you swing too hard and she starts to sulk, try patting her head.
 
-## Get started
+## Original project downloads
 
 Download the [Mac ZIP for Apple silicon](https://github.com/mercen-lee/desktop-migu/releases/latest/download/Desktop-Migu-macOS-arm64.zip) or the [Windows x64 ZIP](https://github.com/mercen-lee/desktop-migu/releases/latest/download/Desktop-Migu-Windows-x64.zip). Unzip it and open `Desktop Migu.app` or `Desktop Migu.exe`.
 

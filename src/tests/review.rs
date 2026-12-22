@@ -233,6 +233,10 @@ fn export_icon() -> Result<()> {
         pixels
     };
     let portrait = RgbaImage::from_raw(1024, 1024, camera.frame(d)?).unwrap();
+    for size in [192, 256, 512] {
+        let pixels = straight(resize(&portrait, size, size, FilterType::Lanczos3));
+        capture::save(root.join(format!("icon-{size}.png")), size, size, &pixels)?;
+    }
     let mut frames = Vec::new();
     for size in [16, 20, 24, 32, 40, 48, 64, 96, 128, 256] {
         let pixels = straight(resize(&portrait, size, size, FilterType::Lanczos3));

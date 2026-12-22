@@ -3,7 +3,7 @@
 use crate::{
     brain::{Action, BUMP_HEIGHT, BUMP_REACH, Brain, ease},
     render::{Drawing, TailTip, View},
-    rig::{BOOTS, CAP, Rig, SLEEVES, TAILS, VEST, bounds},
+    rig::{BOOTS, CAP, HAT, Rig, SLEEVES, TAILS, VEST, bounds},
 };
 use glam::{Vec2, Vec3};
 use std::f32::consts::PI;
@@ -149,9 +149,10 @@ impl Art {
         let right = Vec2::new(up.y, -up.x);
         let soles = BOOTS.map(|id| bounds(part(id)));
         let boots = soles.map(|(min, max)| (min + max) * 0.5);
-        let head_top = [CAP, 7, 8]
-            .map(|id| bounds(part(id)).1.y)
+        let head_top = HAT
             .into_iter()
+            .chain([CAP])
+            .map(|id| bounds(part(id)).1.y)
             .fold(head.y, f32::max);
         let (lo, hi) = d.pose_bounds();
         let mut pen = Pen {
@@ -174,8 +175,9 @@ impl Art {
             } else {
                 Vec2::Y
             };
-            let crown = [CAP, 7, 8]
+            let crown = HAT
                 .into_iter()
+                .chain([CAP])
                 .flat_map(part)
                 .map(|q| vertical.dot(q.truncate() - head))
                 .fold(0., f32::max);

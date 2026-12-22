@@ -125,6 +125,12 @@ fn mouth_print(base:vec3<f32>,p:vec2<f32>,mode:u32,voice:f32,aa:f32)->vec3<f32>{
     let color=select(lip_ink,mix(lip_ink,lip_fill,fill*(1.-smoothstep(-aa,aa,dist+lip_width))),open);
     return mix(base,color,coverage*(1.-smoothstep(-aa,aa,dist)));
 }
+// Leave the original oval silhouette intact, with a small ruby inset.
+fn iris(p:vec2<f32>)->vec3<f32>{
+    let r=length((p-vec2(0.,0.018))/vec2(0.043,0.070));
+    let ruby=mix(vec3(0.51,0.042,0.104),vec3(0.98,0.17,0.21),smoothstep(-0.02,0.08,p.y));
+    return mix(ink,ruby,1.-smoothstep(0.91,1.,r));
+}
 fn expression(uv:vec2<f32>,tile:vec2<f32>)->vec3<f32>{
     let dx=dpdx(uv);
     let dy=dpdy(uv);
@@ -173,7 +179,7 @@ fn expression(uv:vec2<f32>,tile:vec2<f32>)->vec3<f32>{
             shine=max(gleam,spark)*oval*smoothstep(0.04,0.68,wet);
         }
         let opening=1.-smoothstep(edge-soft,edge+soft,lid);
-        c=mix(c,ink,pupil_print*opening);
+        c=mix(c,mix(iris(p),ink,smoothstep(0.75,1.,w)),pupil_print*opening);
         c=mix(c,vec3(1.),shine*opening);
     }
     var line=0.;
@@ -206,7 +212,8 @@ fn expression(uv:vec2<f32>,tile:vec2<f32>)->vec3<f32>{
         c=mix(c,sheen,tear);
     }
     let aa=clamp(0.60*1536.*max(length(dx),length(dy)),0.8,1.9);
-    return mouth_print(mix(c,ink,line),uv*1536.-vec2(768.,1164.),mode,voice,aa);
+    let closed=mode==1u || mode==5u || mode==7u || mode==8u;
+    return mouth_print(mix(c,select(iris(p),ink,closed),line),uv*1536.-vec2(768.,1164.),mode,voice,aa);
 }
 struct GBuffer { @location(0) color:vec4<f32>, @location(1) surface:vec4<f32> };
 @fragment fn flats(v:Panel,@builtin(front_facing) outside:bool)->GBuffer{
@@ -222,13 +229,16 @@ struct GBuffer { @location(0) color:vec4<f32>, @location(1) surface:vec4<f32> };
     if id==0u {
         if all(frame.face==vec4(0.)) && frame.hair.z==0. && all(frame.motion.zw==vec2(0.)) {
             c=textureSampleLevel(faceprint,cloth,v.print_uv,0.).rgb;
+            let p=vec2(abs(v.uv.x-0.5)-0.160,v.uv.y-0.632);
+            c+=clamp((1.-c.r)/(1.-ink.r),0.,1.)*(iris(p)-ink);
         } else {
             c=expression(v.uv,v.pos.xy);
         }
     }
     // Group touching fabric panels for the outline pass.
     var label=id+1u;
-    if id==11u && v.mat==6u {label=23u;}
+    // The printed chest panel is sewn flush to the top.
+    if id==12u {label=12u;}
     if id>=14u && id<=17u {label=15u+(id%2u);}
     if id==18u && t.z>0.21 && t.y<0.575 {label=24u;}
     var out:GBuffer;
@@ -320,7 +330,7 @@ fn composite(pos:vec2<f32>)->vec4<f32>{
         }
     }
     let aa=max(0.5,0.67*px);
-    // Keep the dark and mint print legible inside the narrow waist ribbon.
+    // Keep the two fabric shades legible inside the narrow waist ribbon.
     // The outer half of its contour still uses the full silhouette width.
     let ribbon=textureLoad(labels,vec2<i32>(p),0).x==22.;
     let stroke=select(radius,radius*0.42,ribbon);

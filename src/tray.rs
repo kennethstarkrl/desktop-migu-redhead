@@ -508,10 +508,11 @@ mod tests {
     }
 
     #[test]
-    fn menu_template_keeps_the_oval_eyes_smile_and_separate_tails() {
+    fn menu_template_keeps_the_cap_oval_eyes_smile_and_separate_tails() {
         let (info, image) = read_rgba(MENU_TEMPLATE).unwrap();
         assert_eq!((info.width, info.height), (40, 36));
         let alpha = |x: usize, y: usize| image[(y * 40 + x) * 4 + 3];
+        assert!(alpha(20, 2) > 200 && alpha(20, 5) < 40 && alpha(20, 10) < 40);
         for (x, y) in [(2, 19), (37, 19), (20, 9), (20, 24)] {
             assert!(alpha(x, y) > 200, "{x} {y}");
         }
@@ -525,9 +526,23 @@ mod tests {
     }
 
     #[test]
-    fn color_tray_preserves_the_mint_hair() {
+    fn color_tray_preserves_the_red_tails_and_dark_cap() {
         let color = portrait(32).unwrap();
-        let hair = &color[(7 * 32 + 15) * 4..][..4];
-        assert!(hair[1] > 180 && hair[0] < 90 && hair[3] == 255);
+        let mut tails = [0; 2];
+        let mut cap = 0;
+        for (i, &[r, g, b, a]) in color.as_chunks::<4>().0.iter().enumerate() {
+            let (x, y) = (i % 32, i / 32);
+            if a < 245 {
+                continue;
+            }
+            if !(10..22).contains(&x) && r > 165 && g < 90 && b < 105 {
+                tails[usize::from(x >= 22)] += 1;
+            }
+            if (12..20).contains(&x) && (2..9).contains(&y) && r < 85 && g < 85 && b < 95 {
+                cap += 1;
+            }
+        }
+        assert!(tails.iter().all(|&n| n >= 12), "red tail pixels: {tails:?}");
+        assert!(cap >= 12, "dark cap pixels: {cap}");
     }
 }
