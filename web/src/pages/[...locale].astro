@@ -26,6 +26,12 @@ const app = {
 };
 const website = { "@type": "WebSite", name: "Desktop Migu · Redhead Edition", url };
 const schema = { "@context": "https://schema.org", "@graph": locale ? [app] : [app, website] };
+const moves = [
+  { id: "call", icon: "M4 3l6 17 3-7 7-3Z M13 13l7 7 M3 15l-1 2 M14 4l2-2 M10 3V1" },
+  { id: "swing", icon: "M3 10a9 9 0 0 0 18 0 M6 13l-3-3-2 3 M18 13l3-3 2 3 M12 2v8 M15 13a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" },
+  { id: "sit", icon: "M4 4h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Z M8 21h8 M12 17v4 M3 8h18" },
+  { id: "pat", icon: "M12 21 3.5 12.5C-2 6.8 6 .3 11 5.2l1 1 1-1C18 .3 26 6.8 20.5 12.5Z" },
+];
 const translations = locale ? { [code]: text } : words;
 const json = (data) => JSON.stringify(data).replaceAll("<", "\\u003c");
 ---
@@ -33,11 +39,10 @@ const json = (data) => JSON.stringify(data).replaceAll("<", "\\u003c");
 <html lang={language(code)} data-locale={locale} class="no-js">
 <head>
 <meta charset="utf-8">
-<base href="/">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{text.title}</title>
 <meta name="description" content={text.about}>
-<meta name="theme-color" content="#fff9f3">
+<meta name="theme-color" content="#0b0d14">
 <meta name="robots" content="max-image-preview:large">
 <link rel="canonical" href={url}>
 {["", ...locales].map((key) => (
@@ -67,81 +72,139 @@ const json = (data) => JSON.stringify(data).replaceAll("<", "\\u003c");
 </head>
 <body>
 <header>
-  <a class="brand" href="https://feednom.com/" aria-label="Feednom">
-    <img src="/images/icon.png" width="49" height="49" alt="" />
-    Feednom
-  </a>
-  <nav aria-label="Menu">
-    <button class="how" id="how" type="button" aria-haspopup="dialog">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4.2 2.8c-.9.4-1.2.8-1.2 2M12 17h.01"/></svg>
-      <span data-say="how">{text.how}</span>
-    </button>
-    <details class="languages">
-      <summary data-label="languages" aria-label={text.languages}>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M3 12h18"/></svg>
-        <span data-say="lang">{text.lang}</span>
-        <svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
-      </summary>
-      <div>
-        {locales.map(key => (
-          <a lang={language(key)} hreflang={language(key)} href={`/${key}/`} data-lang={key}>{words[key].lang}</a>
-        ))}
-      </div>
-    </details>
-  </nav>
+  <div class="wrap bar">
+    <a class="brand" href="https://feednom.com/" aria-label="Feednom">
+      <i aria-hidden="true">FN</i>
+      <span><img src="/images/feednom.svg" width="96" height="25" alt="Feednom" />CREATE  •  CONNECT</span>
+    </a>
+    <nav class="links" aria-label={text.play} data-label="play">
+      {moves.map(({ id }) => <a href={`#${id}`} data-say={id}>{text[id]}</a>)}
+    </nav>
+    <div class="tools">
+      <button class="how" id="how" type="button" aria-haspopup="dialog">
+        <span data-say="how">{text.how}</span>
+      </button>
+      <details class="languages">
+        <summary data-label="languages" aria-label={text.languages}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M3 12h18"/></svg>
+          <span data-say="lang">{text.lang}</span>
+          <svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
+        </summary>
+        <div>
+          {locales.map(key => (
+            <a lang={language(key)} hreflang={language(key)} href={`/${key}/`} data-lang={key}>{words[key].lang}</a>
+          ))}
+        </div>
+      </details>
+    </div>
+  </div>
 </header>
 <main>
-  <section class="intro">
-    <div class="edition"><span aria-hidden="true"></span>Redhead Edition</div>
-    <h1>Desktop <strong>Migu<svg viewBox="0 0 58 50" aria-hidden="true"><path d="M30 46C14 33 1 22 5 11 9 0 22 2 29 14 34 0 51 1 54 13 57 25 43 36 30 46Z"/></svg></strong></h1>
-    <p class="description" data-say="about">{text.about}</p>
-  </section>
-  <div class="scene">
-    <div class="decoration" aria-hidden="true">
-      <svg class="spark" viewBox="0 0 80 88"><path d="M29 3C27 23 23 29 4 33c19 4 23 10 25 30 4-20 7-26 26-30C36 29 33 23 29 3Z"/><path d="M62 48c-2 13-4 16-15 18 11 3 13 6 15 18 2-12 4-15 15-18-11-2-13-5-15-18Z"/></svg>
-      <svg class="spark small" viewBox="0 0 58 66"><path d="M29 3C27 23 23 29 4 33c19 4 23 10 25 30 4-20 7-26 26-30C36 29 33 23 29 3Z"/></svg>
+  <div class="hero">
+    <div class="wrap layout">
+      <section class="intro">
+        <p class="edition" data-say="edition">{text.edition}</p>
+        <h1>Desktop <strong>Migu<svg viewBox="0 0 380 34" aria-hidden="true"><path d="M0 31Q135 -7 369 5L342 8 380 15Q169 8 8 34L29 27Z"/></svg></strong></h1>
+        <p class="description" data-say="about">{text.about}</p>
+        <div class="actions">
+          <div class="buttons">
+            <a class="download" id="download" href={windowsZip} download>
+              <span data-say="download">{text.download}</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
+            </a>
+            <a class="github" href={repository}>
+              <img src="/images/github.svg" width="20" height="20" alt="" />
+              GitHub
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16 16 4M5 4h11v11"/></svg>
+            </a>
+          </div>
+          <p class="requirements"><span data-say="windowsNeeds">{text.windowsNeeds}</span><span class="details"> · DirectX 12 · ZIP</span> · <a href={windowsZip + ".sha256"}>SHA-256</a></p>
+        </div>
+      </section>
+      <div class="scene">
+        <div class="halo" aria-hidden="true"></div>
+        <svg class="sky" viewBox="0 0 760 558" aria-hidden="true">
+          <defs>
+            <pattern id="dots" width="9" height="9" patternUnits="userSpaceOnUse">
+              <circle cx="2" cy="2" r="1.25" fill="#ff8696"/>
+            </pattern>
+            <path id="star" d="M0-23Q2-3 18 0Q2 3 0 23Q-2 3-18 0Q-2-3 0-23Z"/>
+          </defs>
+          <ellipse cx="382" cy="283" rx="333" ry="250" fill="url(#dots)" opacity=".26"/>
+          <g fill="none" stroke="#ff6878" opacity=".65">
+            <ellipse cx="380" cy="288" rx="361" ry="178" transform="rotate(-26 380 288)"/>
+            <ellipse cx="394" cy="285" rx="361" ry="215" transform="rotate(28 394 285)" stroke-dasharray="4 8"/>
+          </g>
+          <g fill="#ffcc49">
+            <use href="#star" transform="translate(94 130) scale(.92)"/>
+            <use href="#star" transform="translate(166 196) scale(.72)"/>
+            <use href="#star" transform="translate(143 218) scale(.4)"/>
+            <use href="#star" transform="translate(596 242) scale(.95)"/>
+          </g>
+          <g fill="white">
+            <use href="#star" transform="translate(125 106) scale(.47)"/>
+            <use href="#star" transform="translate(678 322) scale(.6)"/>
+            <use href="#star" transform="translate(574 222) scale(.39)"/>
+          </g>
+        </svg>
+        <div id="stage">
+          <div class="box back" aria-hidden="true">
+            <!-- One vanishing point, (170, -105). The flaps are drawn by box.js. -->
+            <svg viewBox="0 0 340 112">
+              <path class="side" d="M45 38 62.5 18 62.5 60 45 60ZM295 38 277.5 18 277.5 60 295 60Z"/>
+              <path class="inside" d="M62.5 18 277.5 18 277.5 60 62.5 60Z"/>
+              <path class="flap" id="left"/>
+              <path class="flap" id="right"/>
+              <path class="flap" id="rear"/>
+            </svg>
+          </div>
+          <img width="640" height="600" class="still" src="/images/still.png" alt="">
+          <canvas id="pet" role="img" data-label="her" aria-label={text.her}></canvas>
+          <div class="box front" id="box">
+            <svg viewBox="0 0 340 112" aria-hidden="true">
+              <path class="flap" id="near"/>
+              <path class="card" d="M45 38 295 38 295 112 45 112Z"/>
+              <text x="170" y="86" text-anchor="middle" data-say="sign">{text.sign}</text>
+            </svg>
+          </div>
+          <button class="replay" type="button" aria-label={text.replay} data-label="replay" hidden></button>
+        </div>
+        <svg class="love" viewBox="0 0 100 112" aria-hidden="true">
+          <path fill="white" d="M0 22A22 22 0 0 1 22 0h56a22 22 0 0 1 22 22v55a22 22 0 0 1-22 22H45L20 112V99A22 22 0 0 1 0 77Z"/>
+          <path fill="#f72345" d="M50 69 31 50C16 35 36 17 50 32 64 17 84 35 69 50Z"/>
+        </svg>
+        <div class="hint">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 13V4a1.6 1.6 0 0 1 3.2 0v7-2a1.6 1.6 0 0 1 3.2 0v2-1a1.6 1.6 0 0 1 3.2 0v2a1.6 1.6 0 0 1 3.2 0v3.2c0 4.4-3 6.8-7.5 6.8h-1c-2 0-3-.7-4.5-2.2l-5-5.6c-1.5-1.7.8-3.6 2.3-2.3L8 14Z"/></svg>
+          <span id="note" aria-live="polite"></span>
+        </div>
+      </div>
     </div>
-    <div id="stage">
-  <div class="box back" aria-hidden="true">
-    <!-- One vanishing point, (170, -105). The flaps are drawn by box.js. -->
-    <svg viewBox="0 0 340 112">
-      <path class="side" d="M45 38 62.5 18 62.5 60 45 60ZM295 38 277.5 18 277.5 60 295 60Z"/>
-      <path class="inside" d="M62.5 18 277.5 18 277.5 60 62.5 60Z"/>
-      <path class="flap" id="left"/>
-      <path class="flap" id="right"/>
-      <path class="flap" id="rear"/>
-    </svg>
   </div>
-  <img width="640" height="600" class="still" src="/images/still.png" alt="">
-  <canvas id="pet" role="img" data-label="her" aria-label={text.her}></canvas>
-  <div class="box front" id="box">
-    <svg viewBox="0 0 340 112" aria-hidden="true">
-      <path class="flap" id="near"/>
-      <path class="card" d="M45 38 295 38 295 112 45 112Z"/>
-      <text x="170" y="86" text-anchor="middle" data-say="sign">{text.sign}</text>
-    </svg>
-  </div>
-
-      <button class="replay" type="button" aria-label={text.replay} data-label="replay" hidden></button>
+  <section class="wrap features" aria-label={text.play} data-label="play">
+    <nav class="shortcuts" aria-label={text.play} data-label="play">
+      {moves.map(({id, icon}) => (
+        <a class={id} href={`#${id}`}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icon}/></svg>
+          <span data-say={id}>{text[id]}</span>
+        </a>
+      ))}
+    </nav>
+    <div class="cards">
+      {moves.map(({id, icon}) => (
+        <article id={id} class={id} tabindex="-1">
+          <h2><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d={icon}/></svg></i><span data-say={id}>{text[id]}</span></h2>
+          <p data-say={id + "Tip"}>{text[id + "Tip"]}</p>
+          <div class="example" aria-hidden="true">
+            <img width="1024" height="1024" src={`/images/${id}.png`} alt="" loading="lazy" />
+            {id !== "sit" && (
+              <svg class="cursor" viewBox="0 0 30 36">
+                <path d="M3 3 26 21 17 21 23 31 18 34 12 23 5 30Z" fill="white" stroke="#111522" stroke-width="2" stroke-linejoin="round"/>
+              </svg>
+            )}
+          </div>
+        </article>
+      ))}
     </div>
-    <div class="hint">
-      <span id="note" aria-live="polite"></span>
-      <svg viewBox="0 0 80 50" aria-hidden="true"><path d="M73 3C72 32 36 39 8 25m10-6L5 24l6 13"/></svg>
-    </div>
-  </div>
-  <section class="actions" aria-label={text.download} data-label="download">
-    <div class="buttons">
-      <a class="download" id="download" href={windowsZip} download>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4l8.6-1.2v8.3H2zm0 8.8h8.6v8.4L2 20zm10.3-10.2L22 1.2v9.9h-9.7zm0 10.2H22v10l-9.7-1.4z"/></svg>
-        <span data-say="download">{text.download}</span>
-      </a>
-      <a class="github" href={repository}>
-        <img src="/images/github.svg" width="22" height="22" alt="" />
-        GitHub
-        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16 16 4M5 4h11v11"/></svg>
-      </a>
-    </div>
-    <p class="requirements"><span data-say="windowsNeeds">{text.windowsNeeds}</span> · DirectX 12 · ZIP · <a href={windowsZip + ".sha256"}>SHA-256</a></p>
   </section>
 </main>
 <footer>
@@ -155,6 +218,7 @@ const json = (data) => JSON.stringify(data).replaceAll("<", "\\u003c");
 <dialog id="guide" aria-labelledby="first">
   <form method="dialog"><button type="submit" data-label="close" aria-label={text.close}>×</button></form>
   <h2 id="first" data-say="how">{text.how}</h2>
+  <p class="system"><span data-say="windowsNeeds">{text.windowsNeeds}</span> · DirectX 12</p>
   <ol>
     <li data-say="extract">{text.extract}</li>
     <li><span data-say="launch">{text.launch}</span> <b>Desktop Migu - Redhead.exe</b></li>

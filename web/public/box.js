@@ -49,7 +49,7 @@ const run = (ms, step) => new Promise((done) => {
 });
 const fast = (t) => 1 - (1 - t) ** 3;
 
-const voice = new Audio("sounds/mik.wav");
+const voice = new Audio("/sounds/mik.wav");
 voice.preload = "auto";
 voice.volume = 0.6;
 
